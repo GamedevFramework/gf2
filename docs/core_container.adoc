@@ -84,33 +84,6 @@ struct Range2D;
 
 A `Range2D<T>` represents a range accross a 2D area. xref:Range2D.adoc[*Read more...*]
 
-[#span]
-=== `gf::Span<T>`
-
-[source]
-----
-#include <gf2/core/Span.h>
-template<typename T>
-class Span;
-----
-
-A span is a non-owning reference to a contiguous sequence of objects. xref:Span.adoc[*Read more...*]
-
-See also: <<static_span>>
-
-[#static_span]
-=== `gf::StaticSpan<T>`
-
-[source]
-----
-#include <gf2/core/Span.h>
-template<typename T, std::size_t N>
-class StaticSpan;
-----
-
-A static span is a non-owning reference to a contiguous sequence of objects whose number is known at compile-time. xref:StaticSpan.adoc[*Read more...*]
-
-See also: <<span>>
 
 == Functions
 

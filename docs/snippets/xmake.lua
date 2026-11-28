@@ -1,4 +1,4 @@
-option("doc-examples", { description = "Build documentation examples", default = false })
+option("doc-examples", { description = "Build documentation examples", default = true })
 
 if has_config("doc-examples") then
     set_group("Documentation Examples")

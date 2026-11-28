@@ -139,18 +139,6 @@ Semantic type to represente "none".
 
 See also: <<none>>
 
-[#result]
-=== `gf::Result<T,E>`
-
-[source]
-----
-#include <gf2/core/Result.h>
-template<typename T, typename E>
-class Result;
-----
-
-A `Result<T,E>` represents either a valid value of type `T` or an error of type `E`. xref:Result.adoc[*Read more...*]
-
 [#zero_type]
 === `gf::ZeroType`
 
