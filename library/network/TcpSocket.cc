@@ -65,11 +65,11 @@ namespace gf {
 
     if (ret == details::InvalidCommunication) {
       if (details::native_would_block(details::last_error_code())) {
-        return error(SocketStatus::Block);
+        return std::unexpected(SocketStatus::Block);
       }
 
       Log::error("Error while sending data. Reason: {}", details::last_error_string());
-      return error(SocketStatus::Error);
+      return std::unexpected(SocketStatus::Error);
     }
 
     return static_cast<std::size_t>(ret);
@@ -81,15 +81,15 @@ namespace gf {
 
     if (ret == details::InvalidCommunication) {
       if (details::native_would_block(details::last_error_code())) {
-        return error(SocketStatus::Block);
+        return std::unexpected(SocketStatus::Block);
       }
 
       Log::error("Error while receiving data. Reason: {}", details::last_error_string());
-      return error(SocketStatus::Error);
+      return std::unexpected(SocketStatus::Error);
     }
 
     if (ret == 0) {
-      return error(SocketStatus::Close);
+      return std::unexpected(SocketStatus::Close);
     }
 
     return static_cast<std::size_t>(ret);
@@ -100,10 +100,10 @@ namespace gf {
     const std::size_t buffer_size = buffer.size();
 
     while (!buffer.empty()) {
-      auto result = send_raw_bytes(buffer);
+      const SocketResult result = send_raw_bytes(buffer);
 
       if (result) {
-        buffer = buffer.last(*result);
+        buffer = buffer.last(result.value());
       } else {
         if (result.error() != SocketStatus::Block) {
           return result;
@@ -119,10 +119,10 @@ namespace gf {
     const std::size_t buffer_size = buffer.size();
 
     while (!buffer.empty()) {
-      auto result = recv_raw_bytes(buffer);
+      const SocketResult result = recv_raw_bytes(buffer);
 
       if (result) {
-        buffer = buffer.last(*result);
+        buffer = buffer.last(result.value());
       } else {
         if (result.error() != SocketStatus::Block) {
           return result;
@@ -136,9 +136,9 @@ namespace gf {
   SocketResult TcpSocket::send_packet(const Packet& packet)
   {
     auto size = static_cast<uint64_t>(packet.size());
-    auto header = details::encode_header(size);
+    details::SizeHeader header = details::encode_header(size);
 
-    auto result = send_bytes(header);
+    const SocketResult result = send_bytes(header);
 
     if (!result) {
       return result;
@@ -150,13 +150,13 @@ namespace gf {
   SocketResult TcpSocket::recv_packet(Packet& packet)
   {
     details::SizeHeader header;
-    auto result = recv_bytes(header);
+    const SocketResult result = recv_bytes(header);
 
     if (!result) {
       return result;
     }
 
-    auto size = details::decode_header(header);
+    const uint64_t size = details::decode_header(header);
     packet.ensure_size(static_cast<std::size_t>(size));
     return recv_bytes(packet.as_span());
   }

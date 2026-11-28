@@ -8,8 +8,6 @@
 #include <span>
 #include <string>
 
-#include <gf2/core/Result.h>
-
 #include "NetworkApi.h"
 #include "Socket.h"
 

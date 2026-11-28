@@ -6,11 +6,11 @@
 #include <cstddef>
 #include <cstdint>
 
+#include <expected>
+
 #ifdef _WIN32
 #  include <winsock2.h>
 #endif
-
-#include <gf2/core/Result.h>
 
 #include "NetworkApi.h"
 
@@ -32,7 +32,7 @@ namespace gf {
     Error,
   };
 
-  using SocketResult = Result<std::size_t, SocketStatus>;
+  using SocketResult = std::expected<std::size_t, SocketStatus>;
 
   enum class SocketSelectorStatus : uint8_t {
     Event,

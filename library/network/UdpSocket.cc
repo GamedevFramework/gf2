@@ -48,11 +48,11 @@ namespace gf {
 
     if (ret == details::InvalidCommunication) {
       if (details::native_would_block(details::last_error_code())) {
-        return error(SocketStatus::Block);
+        return std::unexpected(SocketStatus::Block);
       }
 
       Log::error("Error while sending data. Reason: {}", details::last_error_string());
-      return error(SocketStatus::Error);
+      return std::unexpected(SocketStatus::Error);
     }
 
     return static_cast<std::size_t>(ret);
@@ -67,11 +67,11 @@ namespace gf {
 
     if (ret == details::InvalidCommunication) {
       if (details::native_would_block(details::last_error_code())) {
-        return error(SocketStatus::Block);
+        return std::unexpected(SocketStatus::Block);
       }
 
       Log::error("Error while receiving data. Reason: {}", details::last_error_string());
-      return error(SocketStatus::Error);
+      return std::unexpected(SocketStatus::Error);
     }
 
     return static_cast<std::size_t>(ret);
