@@ -1,12 +1,13 @@
 set_project("gf2")
 set_version("0.1.0", { soname = true })
 
-add_requires("libsdl3", "freetype", "harfbuzz", "imgui >= 1.92.0", "pugixml", "zlib")
-add_requires("box2d @default")
-add_requires("fmt")
+add_requires("freetype", "fmt", "pugixml", "zlib")  -- core dependencies
+add_requires("stb", { system = false })             -- core dependencies
+add_requires("libsdl3", "harfbuzz")                 -- graphics dependencies
+add_requires("box2d 3.2.0")                         -- physics dependencies
+add_requires("miniaudio")                           -- audio dependencies
+add_requires("imgui >= 1.92.0")                     -- imgui dependencies
 add_requires("gtest", { configs = { gmock = false }})
-add_requires("miniaudio")
-add_requires("stb", { system = false })
 
 add_rules("mode.coverage", "mode.debug", "mode.releasedbg", "mode.release")
 add_rules("plugin.compile_commands.autoupdate", {outputdir = "$(builddir)"})
