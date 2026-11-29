@@ -48,6 +48,10 @@ namespace gf {
     std::string name;
     PhysicsMotionLocks motion_locks;
     bool enable_sleep = true;
+    bool awake = true;
+    bool bullet = false;
+    bool enabled = true;
+    bool allow_fast_rotation = false;
     void* user_data = nullptr;
   };
 
@@ -121,6 +125,7 @@ namespace gf {
 
     PhysicsMassData mass_data() const;
     void set_mass_data(const PhysicsMassData& data);
+    void update_mass_from_shapes();
 
     float linear_damping() const;
     void set_linear_damping(float linear_damping);
@@ -131,8 +136,22 @@ namespace gf {
     float gravity_scale() const;
     void set_gravity_scale(float gravity_scale);
 
+    bool awake() const;
+    void set_awake(bool awake);
+    void wake_touching_bodies();
+
+    bool is_sleeping_enabled() const;
+    void enable_sleeping(bool sleeping);
+
+    bool is_enabled() const;
+    void enable();
+    void disable();
+
     PhysicsMotionLocks motion_locks() const;
     void set_motion_locks(PhysicsMotionLocks motion_locks);
+
+    bool is_bullet() const;
+    void set_bullet(bool flag);
 
     void enable_contact_events(bool flag);
     void enable_hit_events(bool flag);
@@ -142,7 +161,7 @@ namespace gf {
     std::vector<PhysicsJoint> joints() const;
     std::vector<PhysicsContactFeatures> contact_features() const;
 
-    RectF bouding_box() const;
+    RectF bounds() const;
 
     void set_user_data(void* data);
     void* user_data();

@@ -52,6 +52,10 @@ namespace gf {
 
   struct GF_PHYSICS_API PhysicsWorldData {
     Vec2F gravity = { 0.0f, -10.0f };
+    float restitution_threshold = 1.0f;
+    int restitution_iterations = 2;
+    bool enable_restitution_propagation = false;
+    float hit_event_threshold = 1.0f;
     bool enable_sleep = true;
     bool enable_continuous = true;
     void* user_data = nullptr;
@@ -76,6 +80,8 @@ namespace gf {
 
     void debug_draw(PhysicsDebug* debug, const PhysicsDebugOptions& options);
 
+    RectF bounds() const;
+
     PhysicsBodyEvents body_events() const;
     PhysicsSensorEvents sensor_events() const;
     PhysicsContactEvents contact_events() const;
@@ -88,11 +94,21 @@ namespace gf {
     PhysicsCastResult cast_ray_closest(Vec2F origin, Vec2F translation, PhysicsQueryFilter filter);
     void cast_shape(Vec2F origin, std::span<const Vec2F> shape, float radius, Vec2F translation, PhysicsQueryFilter filter, PhysicsCastResultFn fn);
 
-    bool is_sleep_enabled() const;
-    void enable_sleep(bool flag);
+    bool is_sleeping_enabled() const;
+    void enable_sleeping(bool flag);
 
     bool is_continuous_enabled() const;
     void enable_continuous(bool flag);
+
+    float restitution_threshold() const;
+    void set_restitution_threshold(float value);
+    int restitution_iterations() const;
+    void set_restitution_iterations(int iterations);
+    bool is_restitution_propagation_enabled() const;
+    void enable_restitution_propagation(bool flag);
+
+    float hit_event_threshold() const;
+    void set_hit_event_threshold(float value);
 
     Vec2F gravity() const;
     void set_gravity(Vec2F gravity);

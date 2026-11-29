@@ -23,6 +23,8 @@ namespace gf {
     Distance = b2_distanceJoint,
     Filter = b2_filterJoint,
     Motor = b2_motorJoint,
+    Mover = b2_moverJoint,
+    Pogo = b2_pogoJoint,
     Prismatic = b2_prismaticJoint,
     Revolute = b2_revoluteJoint,
     Weld = b2_weldJoint,
@@ -40,6 +42,10 @@ namespace gf {
 
     float force_threshold = std::numeric_limits<float>::max();
     float torque_threshold = std::numeric_limits<float>::max();;
+
+    float draw_scale = 1.0f;
+    bool collide_connected = false;
+
     void* user_data = nullptr;
   };
 
@@ -58,6 +64,9 @@ namespace gf {
     float motor_speed = 0.0f;
   };
 
+  struct GF_PHYSICS_API PhysicsFilterJointData : PhysicsJointData {
+  };
+
   struct GF_PHYSICS_API PhysicsMotorJointData : PhysicsJointData {
     Vec2F linear_velocity = { 0.0f, 0.0f };
     float max_velocity_force = 0.0f;
@@ -71,7 +80,20 @@ namespace gf {
     float max_spring_torque = 0.0f;
   };
 
-  struct GF_PHYSICS_API PhysicsFilterJointData : PhysicsJointData {
+  struct GF_PHYSICS_API PhysicsMoverJointData : PhysicsJointData {
+    Vec2F linear_velocity = { 0.0f, 0.0f };
+    Vec2F max_velocity_force = { 0.0f, 0.0f };
+  };
+
+  struct GF_PHYSICS_API PhysicsPogoJointData : PhysicsJointData {
+    Vec2F normal = { 0.0f, 0.0f };
+    float hertz = 0.0f;
+    float damping_ratio = 0.0f;
+    float rest_length = 0.0f;
+    float max_tension_force = 0.0f;
+    float max_compression_force = 0.0f;
+    float impulse = 0.0f;
+    float velocity = 0.0f;
   };
 
   struct GF_PHYSICS_API PhysicsPrismaticJointData : PhysicsJointData {
@@ -154,6 +176,11 @@ namespace gf {
 
     void set_transform1(Vec2F location, float rotation);
 
+    bool collide_connected() const;
+    void set_collide_connected(bool should_collide);
+
+    void wake_bodies();
+
     Vec2F constraint_force() const;
     float constraint_torque() const;
     float linear_separation() const;
@@ -175,8 +202,10 @@ namespace gf {
     }
 
     static PhysicsJoint create_distance_joint(PhysicsWorld* world, const PhysicsDistanceJointData& data);
-    static PhysicsJoint create_motor_joint(PhysicsWorld* world, const PhysicsMotorJointData& data);
     static PhysicsJoint create_filter_joint(PhysicsWorld* world, const PhysicsFilterJointData& data);
+    static PhysicsJoint create_motor_joint(PhysicsWorld* world, const PhysicsMotorJointData& data);
+    static PhysicsJoint create_mover_joint(PhysicsWorld* world, const PhysicsMoverJointData& data);
+    static PhysicsJoint create_pogo_joint(PhysicsWorld* world, const PhysicsPogoJointData& data);
     static PhysicsJoint create_prismatic_joint(PhysicsWorld* world, const PhysicsPrismaticJointData& data);
     static PhysicsJoint create_revolute_joint(PhysicsWorld* world, const PhysicsRevoluteJointData& data);
     static PhysicsJoint create_weld_joint(PhysicsWorld* world, const PhysicsWeldJointData& data);

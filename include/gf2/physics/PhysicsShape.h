@@ -40,6 +40,7 @@ namespace gf {
     bool enable_sensor_events = false;
     bool enable_contact_events = false;
     bool enable_hit_events = false;
+    bool update_body_mass = true;
     void* user_data = nullptr;
   };
 
@@ -136,7 +137,7 @@ namespace gf {
     std::vector<PhysicsContactFeatures> contact_features() const;
     std::vector<PhysicsShape> sensors() const;
 
-    RectF bouding_box() const;
+    RectF bounds() const;
 
     PhysicsMassData compute_mass_data() const;
 

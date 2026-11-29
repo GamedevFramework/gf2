@@ -11,7 +11,6 @@
 #include <gf2/physics/PhysicsJoint.h>
 #include <gf2/physics/PhysicsShape.h>
 #include <gf2/physics/PhysicsWorld.h>
-#include "box2d/math_functions.h"
 
 namespace gf {
 
@@ -35,6 +34,10 @@ namespace gf {
     def.motionLocks.linearY = data.motion_locks.linear_y;
     def.motionLocks.angularZ = data.motion_locks.angular_z;
     def.enableSleep = data.enable_sleep;
+    def.isAwake = data.awake;
+    def.isBullet = data.bullet;
+    def.isEnabled = data.enabled;
+    def.allowFastRotation = data.allow_fast_rotation;
     def.userData = data.user_data;
 
     m_id = b2CreateBody(details::to_raw(world->id()), &def);
@@ -272,6 +275,11 @@ namespace gf {
     b2Body_SetMassData(m_id, { data.mass, { data.center.x, data.center.y }, data.rotational_inertia });
   }
 
+  void PhysicsBody::update_mass_from_shapes()
+  {
+    b2Body_UpdateMassFromShapes(m_id);
+  }
+
   float PhysicsBody::linear_damping() const
   {
     return b2Body_GetLinearDamping(m_id);
@@ -302,6 +310,46 @@ namespace gf {
     b2Body_SetGravityScale(m_id, gravity_scale);
   }
 
+  bool PhysicsBody::awake() const
+  {
+    return b2Body_IsAwake(m_id);
+  }
+
+  void PhysicsBody::set_awake(bool awake)
+  {
+    b2Body_SetAwake(m_id, awake);
+  }
+
+  void PhysicsBody::wake_touching_bodies()
+  {
+    b2Body_WakeTouching(m_id);
+  }
+
+  bool PhysicsBody::is_sleeping_enabled() const
+  {
+    return b2Body_IsSleepingEnabled(m_id);
+  }
+
+  void PhysicsBody::enable_sleeping(bool sleeping)
+  {
+    b2Body_EnableSleeping(m_id, sleeping);
+  }
+
+  bool PhysicsBody::is_enabled() const
+  {
+    return b2Body_IsEnabled(m_id);
+  }
+
+  void PhysicsBody::enable()
+  {
+    b2Body_Enable(m_id);
+  }
+
+  void PhysicsBody::disable()
+  {
+    b2Body_Disable(m_id);
+  }
+
   PhysicsMotionLocks PhysicsBody::motion_locks() const
   {
     const b2MotionLocks raw = b2Body_GetMotionLocks(m_id);
@@ -311,6 +359,16 @@ namespace gf {
   void PhysicsBody::set_motion_locks(PhysicsMotionLocks motion_locks)
   {
     b2Body_SetMotionLocks(m_id, { motion_locks.linear_x, motion_locks.linear_y, motion_locks.angular_z });
+  }
+
+  bool PhysicsBody::is_bullet() const
+  {
+    return b2Body_IsBullet(m_id);
+  }
+
+  void PhysicsBody::set_bullet(bool flag)
+  {
+    b2Body_SetBullet(m_id, flag);
   }
 
   void PhysicsBody::enable_contact_events(bool flag)
@@ -326,7 +384,7 @@ namespace gf {
   PhysicsWorld PhysicsBody::world() const
   {
     const b2WorldId world_id = b2Body_GetWorld(m_id);
-    return PhysicsWorld::from_id(static_cast<PhysicsWorldId>(b2StoreWorldId(world_id)));
+    return PhysicsWorld::from_id(details::to_id(world_id));
   }
 
   std::vector<PhysicsShape> PhysicsBody::shapes() const
@@ -384,7 +442,7 @@ namespace gf {
     return contacts;
   }
 
-  RectF PhysicsBody::bouding_box() const
+  RectF PhysicsBody::bounds() const
   {
     const b2AABB raw = b2Body_ComputeBounds(m_id);
     return RectF::from_min_max({ raw.lowerBound.x, raw.lowerBound.y }, { raw.upperBound.x, raw.upperBound.y });

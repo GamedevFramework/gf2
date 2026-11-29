@@ -43,5 +43,9 @@ namespace gf {
     // nothing to do by default
   }
 
+  void PhysicsDebug::draw_bounds([[maybe_unused]] RectF aabb, [[maybe_unused]] Color color)
+  {
+    // nothing to do by default
+  }
 
 }

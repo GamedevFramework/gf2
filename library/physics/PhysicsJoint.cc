@@ -116,6 +116,21 @@ namespace gf {
     b2Joint_SetLocalFrameB(m_id, { { location.x, location.y }, b2MakeRot(rotation) });
   }
 
+  bool PhysicsJoint::collide_connected() const
+  {
+    return b2Joint_GetCollideConnected(m_id);
+  }
+
+  void PhysicsJoint::set_collide_connected(bool should_collide)
+  {
+    b2Joint_SetCollideConnected(m_id, should_collide);
+  }
+
+  void PhysicsJoint::wake_bodies()
+  {
+    b2Joint_WakeBodies(m_id);
+  }
+
   Vec2F PhysicsJoint::constraint_force() const
   {
     const b2Vec2 raw = b2Joint_GetConstraintForce(m_id);
@@ -178,6 +193,8 @@ namespace gf {
       def.localFrameB = { { data.location1.x, data.location1.y }, b2MakeRot(data.rotation1) };
       def.forceThreshold = data.force_threshold;
       def.torqueThreshold = data.torque_threshold;
+      def.drawScale = data.draw_scale;
+      def.collideConnected = data.collide_connected;
       def.userData = data.user_data;
       return def;
     }
@@ -207,6 +224,17 @@ namespace gf {
     return { details::PhysicsOwner::Object, b2CreateDistanceJoint(details::to_raw(world->id()), &def) };
   }
 
+  PhysicsJoint PhysicsJoint::create_filter_joint(PhysicsWorld* world, const PhysicsFilterJointData& data)
+  {
+    assert(world != nullptr);
+    assert(world->valid());
+
+    b2FilterJointDef def = b2DefaultFilterJointDef();
+    def.base = compute_base(data);
+
+    return { details::PhysicsOwner::Object, b2CreateFilterJoint(details::to_raw(world->id()), &def) };
+  }
+
   PhysicsJoint PhysicsJoint::create_motor_joint(PhysicsWorld* world, const PhysicsMotorJointData& data)
   {
     assert(world != nullptr);
@@ -228,15 +256,36 @@ namespace gf {
     return { details::PhysicsOwner::Object, b2CreateMotorJoint(details::to_raw(world->id()), &def) };
   }
 
-  PhysicsJoint PhysicsJoint::create_filter_joint(PhysicsWorld* world, const PhysicsFilterJointData& data)
+  PhysicsJoint PhysicsJoint::create_mover_joint(PhysicsWorld* world, const PhysicsMoverJointData& data)
   {
     assert(world != nullptr);
     assert(world->valid());
 
-    b2FilterJointDef def = b2DefaultFilterJointDef();
+    b2MoverJointDef def = b2DefaultMoverJointDef();
     def.base = compute_base(data);
+    def.linearVelocity = { data.linear_velocity.x, data.linear_velocity.y };
+    def.maxVelocityForce = { data.max_velocity_force.x, data.max_velocity_force.y };
 
-    return { details::PhysicsOwner::Object, b2CreateFilterJoint(details::to_raw(world->id()), &def) };
+    return { details::PhysicsOwner::Object, b2CreateMoverJoint(details::to_raw(world->id()), &def) };
+  }
+
+  PhysicsJoint PhysicsJoint::create_pogo_joint(PhysicsWorld* world, const PhysicsPogoJointData& data)
+  {
+    assert(world != nullptr);
+    assert(world->valid());
+
+    b2PogoJointDef def = b2DefaultPogoJointDef();
+    def.base = compute_base(data);
+    def.normal = { data.normal.x, data.normal.y };
+    def.hertz = data.hertz;
+    def.dampingRatio = data.damping_ratio;
+    def.restLength = data.rest_length;
+    def.maxTensionForce = data.max_tension_force;
+    def.maxCompressionForce = data.max_compression_force;
+    def.impulse = data.impulse;
+    def.velocity = data.velocity;
+
+    return { details::PhysicsOwner::Object, b2CreatePogoJoint(details::to_raw(world->id()), &def) };
   }
 
   PhysicsJoint PhysicsJoint::create_prismatic_joint(PhysicsWorld* world, const PhysicsPrismaticJointData& data)

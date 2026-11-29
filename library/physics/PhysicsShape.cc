@@ -70,6 +70,7 @@ namespace gf {
       raw.enableSensorEvents = data.enable_sensor_events;
       raw.enableContactEvents = data.enable_contact_events;
       raw.enableHitEvents = data.enable_hit_events;
+      raw.updateBodyMass = data.update_body_mass;
       raw.userData = data.user_data;
       return raw;
     }
@@ -397,7 +398,7 @@ namespace gf {
     return sensors;
   }
 
-  RectF PhysicsShape::bouding_box() const
+  RectF PhysicsShape::bounds() const
   {
     const b2AABB raw = b2Shape_GetBounds(m_id);
     return RectF::from_min_max({ raw.lowerBound.x, raw.lowerBound.y }, { raw.upperBound.x, raw.upperBound.y });

@@ -9,6 +9,8 @@
 #include <gf2/core/Math.h>
 
 #include <gf2/physics/PhysicsEvents.h>
+#include "box2d/box2d.h"
+#include "box2d/constants.h"
 
 namespace gf {
 
@@ -93,6 +95,11 @@ namespace gf {
       const Vec2F min = bounds.min();
       const Vec2F max = bounds.max();
       return { { min.x, min.y }, { max.x, max. y } };
+    }
+
+    RectF to_rect(const b2AABB& bounds)
+    {
+      return RectF::from_min_max({ bounds.lowerBound.x, bounds.lowerBound.y }, { bounds.upperBound.x, bounds.upperBound.y });
     }
 
     bool overlap_result_fn(b2ShapeId shape_id, void* context)
@@ -180,6 +187,12 @@ namespace gf {
       debug->draw_string({ p.x, p.y }, s, { static_cast<uint32_t>(raw_color), PhysicsDebugAlpha });
     }
 
+    void draw_bounds_fn(b2AABB aabb, b2HexColor raw_color, void* context)
+    {
+      auto* debug = static_cast<PhysicsDebug*>(context);
+      debug->draw_bounds(to_rect(aabb), { static_cast<uint32_t>(raw_color), PhysicsDebugAlpha });
+    }
+
   }
 
   void set_physics_length_units_per_meter(float length_units)
@@ -198,6 +211,10 @@ namespace gf {
 
     b2WorldDef def = b2DefaultWorldDef();
     def.gravity = { data.gravity.x, data.gravity.y };
+    def.restitutionThreshold = data.restitution_threshold;
+    def.restitutionIterations = data.restitution_iterations;
+    def.enableRestitutionPropagation = data.enable_restitution_propagation;
+    def.hitEventThreshold = data.hit_event_threshold;
     def.enableSleep = data.enable_sleep;
     def.enableContinuous = data.enable_continuous;
     def.userData = data.user_data;
@@ -259,12 +276,14 @@ namespace gf {
     raw.DrawTransformFcn = draw_transform_fn;
     raw.DrawPointFcn = draw_point_fn;
     raw.DrawStringFcn = draw_string_fn;
+    raw.DrawBoundsFcn = draw_bounds_fn;
     raw.drawingBounds = to_aabb(options.bounds);
     raw.forceScale = options.force_scale;
     raw.jointScale = options.joint_scale;
     raw.drawContacts = options.features.test(PhysicsDebugFeature::DrawContacts);
     raw.drawAnchorA = options.features.test(PhysicsDebugFeature::DrawAnchorA);
     raw.drawShapes = options.features.test(PhysicsDebugFeature::DrawShapes);
+    raw.drawChainNormals = options.features.test(PhysicsDebugFeature::DrawChainNormals);
     raw.drawJoints = options.features.test(PhysicsDebugFeature::DrawJoints);
     raw.drawJointExtras = options.features.test(PhysicsDebugFeature::DrawJointsExtra);
     raw.drawBounds = options.features.test(PhysicsDebugFeature::DrawBounds);
@@ -278,6 +297,11 @@ namespace gf {
     raw.drawIslands = options.features.test(PhysicsDebugFeature::DrawIslands);
     raw.context = debug;
     b2World_Draw(m_id, &raw);
+  }
+
+  RectF PhysicsWorld::bounds() const
+  {
+    return to_rect(b2World_GetBounds(m_id));
   }
 
   PhysicsBodyEvents PhysicsWorld::body_events() const
@@ -382,12 +406,12 @@ namespace gf {
     b2World_CastShape(m_id, { origin.x, origin.y }, &proxy, { translation.x, translation.y }, details::to_raw(filter), cast_result_fn, &fn);
   }
 
-  bool PhysicsWorld::is_sleep_enabled() const
+  bool PhysicsWorld::is_sleeping_enabled() const
   {
     return b2World_IsSleepingEnabled(m_id);
   }
 
-  void PhysicsWorld::enable_sleep(bool flag)
+  void PhysicsWorld::enable_sleeping(bool flag)
   {
     b2World_EnableSleeping(m_id, flag);
   }
@@ -400,6 +424,46 @@ namespace gf {
   void PhysicsWorld::enable_continuous(bool flag)
   {
     b2World_EnableContinuous(m_id, flag);
+  }
+
+  float PhysicsWorld::restitution_threshold() const
+  {
+    return b2World_GetRestitutionThreshold(m_id);
+  }
+
+  void PhysicsWorld::set_restitution_threshold(float value)
+  {
+    b2World_SetRestitutionThreshold(m_id, value);
+  }
+
+  int PhysicsWorld::restitution_iterations() const
+  {
+    return b2World_GetRestitutionIterations(m_id);
+  }
+
+  void PhysicsWorld::set_restitution_iterations(int iterations)
+  {
+    b2World_SetRestitutionIterations(m_id, iterations);
+  }
+
+  bool PhysicsWorld::is_restitution_propagation_enabled() const
+  {
+    return b2World_IsRestitutionPropagationEnabled(m_id);
+  }
+
+  void PhysicsWorld::enable_restitution_propagation(bool flag)
+  {
+    b2World_EnableRestitutionPropagation(m_id, flag);
+  }
+
+  float PhysicsWorld::hit_event_threshold() const
+  {
+    return b2World_GetHitEventThreshold(m_id);
+  }
+
+  void PhysicsWorld::set_hit_event_threshold(float value)
+  {
+    b2World_SetHitEventThreshold(m_id, value);
   }
 
   Vec2F PhysicsWorld::gravity() const
@@ -442,7 +506,7 @@ namespace gf {
 
   void PhysicsWorld::set_worker_count(int count)
   {
-    b2World_SetWorkerCount(m_id, count);
+    b2World_SetWorkerCount(m_id, gf::clamp(count, 1, B2_MAX_WORKERS));
   }
 
   void PhysicsWorld::update(Time time)

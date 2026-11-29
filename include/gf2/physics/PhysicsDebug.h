@@ -27,17 +27,18 @@ namespace gf {
     DrawContacts        = 0x0001,
     DrawAnchorA         = 0x0002,
     DrawShapes          = 0x0004,
-    DrawJoints          = 0x0008,
-    DrawJointsExtra     = 0x0010,
-    DrawBounds          = 0x0020,
-    DrawMass            = 0x0040,
-    DrawBodyNames       = 0x0080,
-    DrawGraphColors     = 0x0100,
-    DrawContactFeatures = 0x0200,
-    DrawContactNormals  = 0x0400,
-    DrawContactForces   = 0x0800,
-    DrawFrictionForces  = 0x1000,
-    DrawIslands         = 0x2000,
+    DrawChainNormals    = 0x0008,
+    DrawJoints          = 0x0010,
+    DrawJointsExtra     = 0x0020,
+    DrawBounds          = 0x0040,
+    DrawMass            = 0x0080,
+    DrawBodyNames       = 0x0100,
+    DrawGraphColors     = 0x0200,
+    DrawContactFeatures = 0x0400,
+    DrawContactNormals  = 0x0800,
+    DrawContactForces   = 0x1000,
+    DrawFrictionForces  = 0x2000,
+    DrawIslands         = 0x4000,
   };
 
   template<>
@@ -79,6 +80,7 @@ namespace gf {
     virtual void draw_transform(Vec2F location, float rotation);
     virtual void draw_point(CircF point, Color color);
     virtual void draw_string(Vec2F point, std::string_view string, Color color);
+    virtual void draw_bounds(RectF aabb, Color color);
   };
 
 }
