@@ -35,6 +35,7 @@ namespace gf {
     void draw_transform(Vec2F location, float rotation) override;
     void draw_point(CircF point, Color color) override;
     void draw_string(Vec2F point, std::string_view string, Color color) override;
+    void draw_bounds(RectF aabb, Color color) override;
 
     const ShapeGroupBuffer& shapes() const
     {

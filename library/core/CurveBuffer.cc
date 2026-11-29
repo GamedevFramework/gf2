@@ -188,4 +188,24 @@ namespace gf {
     return buffer;
   }
 
+  CurveBuffer CurveBuffer::make_rectangle(Vec2F size)
+  {
+    return make_rectangle(RectF::from_position_size(-0.5f * size, size));
+  }
+
+  CurveBuffer CurveBuffer::make_rectangle(RectF rectangle)
+  {
+    CurveBuffer buffer = {};
+
+    buffer.points = {
+      rectangle.position_at(Orientation::NorthWest),
+      rectangle.position_at(Orientation::NorthEast),
+      rectangle.position_at(Orientation::SouthEast),
+      rectangle.position_at(Orientation::SouthWest),
+    };
+
+    buffer.type = PolylineType::Loop;
+    return buffer;
+  }
+
 }

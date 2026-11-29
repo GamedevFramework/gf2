@@ -114,6 +114,14 @@ namespace gf {
     m_texts.push_back(std::move(text));
   }
 
+  void GraphicsPhysicsDebug::draw_bounds(RectF aabb, Color color)
+  {
+    CurveBuffer curve = CurveBuffer::make_rectangle(aabb);
+    curve.color = color;
+    curve.thickness = DebugLineThickness;
+    m_curve_group_buffer.curves.push_back(std::move(curve));
+  }
+
   /*
    * GraphicsPhysicsDebugEntity
    */
