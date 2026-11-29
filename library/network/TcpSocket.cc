@@ -103,7 +103,7 @@ namespace gf {
       const SocketResult result = send_raw_bytes(buffer);
 
       if (result) {
-        buffer = buffer.last(result.value());
+        buffer = buffer.subspan(result.value());
       } else {
         if (result.error() != SocketStatus::Block) {
           return result;
@@ -122,7 +122,7 @@ namespace gf {
       const SocketResult result = recv_raw_bytes(buffer);
 
       if (result) {
-        buffer = buffer.last(result.value());
+        buffer = buffer.subspan(result.value());
       } else {
         if (result.error() != SocketStatus::Block) {
           return result;

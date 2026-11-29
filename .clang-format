@@ -68,5 +68,5 @@ SpaceBeforeCaseColon: false
 SpaceBeforeParens: ControlStatements
 SpaceInEmptyBlock: true
 SpacesInContainerLiterals: true
-Standard: c++17
+Standard: c++23
 UseTab: Never
