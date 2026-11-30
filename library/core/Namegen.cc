@@ -17,7 +17,7 @@ namespace gf {
 
   namespace {
 
-    constexpr char32_t WordLimit = '#';
+    constexpr char32_t WordLimit = U'#';
 
   }
 
@@ -174,11 +174,11 @@ namespace gf {
         return false;
       }
 
-      if (!settings.includes.empty() && word.find(settings.includes) == std::string::npos) {
+      if (!settings.includes.empty() && !word.contains(settings.includes)) {
         return false;
       }
 
-      if (!settings.excludes.empty() && word.find(settings.excludes) != std::string::npos) {
+      if (!settings.excludes.empty() && word.contains(settings.excludes)) {
         return false;
       }
 
