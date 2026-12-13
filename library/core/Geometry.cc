@@ -6,6 +6,8 @@
 #include <algorithm>
 #include <set>
 #include <tuple>
+#include "gf2/core/Circ.h"
+#include "gf2/core/Vec2.h"
 
 namespace gf {
 
@@ -200,6 +202,47 @@ namespace gf {
     }
 
     return circle;
+  }
+
+
+  // https://en.wikipedia.org/wiki/Circumcircle
+  CircF circumcircle(Vec2F p0, Vec2F p1, Vec2F p2)
+  {
+    const Vec2F d01 = p0 - p1;
+    const Vec2F d12 = p1 - p2;
+    const Vec2F d20 = p2 - p0;
+
+    const float d = 2.0f * ((p0.x * d12.y) + (p1.x * d20.y) + (p2.x * d01.y));
+
+    const float l0 = gf::square_length(p0);
+    const float l1 = gf::square_length(p1);
+    const float l2 = gf::square_length(p2);
+
+    CircF circ;
+    circ.center = { (l0 * d12.y + l1 * d20.y + l2 * d01.y) / d, (- l0 * d12.x - l1 * d20.x - l2 * d01.x) / d };
+    circ.radius = gf::euclidean_distance(circ.center, p0);
+    return circ;
+  }
+
+  namespace {
+    struct ExtendedTriangle : TriangleZ {
+      bool marked;
+      CircF circumcircle;
+    };
+
+    struct ExtendedEdge : Segment<std::size_t> {
+      bool marked;
+    };
+
+
+
+  }
+
+  std::vector<TriangleZ> triangulate(std::span<Vec2F> points)
+  {
+
+
+
   }
 
 }

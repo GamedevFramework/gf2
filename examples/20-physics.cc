@@ -93,7 +93,7 @@ namespace {
         static constexpr uint32_t PointCount = 8;
         gf::ShapeBuffer ball = gf::ShapeBuffer::make_circle(gf::CircF::from_center_radius(body.location(), 1.5f), PointCount);
         assert(ball.points.size() == PointCount);
-        ball.color = gf::Black;
+        ball.color = gf::Azure;
         buffer.shapes.push_back(std::move(ball));
       }
 

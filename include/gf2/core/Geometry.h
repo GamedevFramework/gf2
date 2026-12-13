@@ -3,11 +3,11 @@
 #ifndef GF_GEOMETRY_H
 #define GF_GEOMETRY_H
 
-#include <array>
 #include <optional>
 #include <span>
 #include <vector>
 
+#include "Circ.h"
 #include "CoreApi.h"
 #include "Polyline.h"
 #include "Vec2.h"
@@ -32,6 +32,15 @@ namespace gf {
 
   using CapsuleI = Capsule<int32_t>;
   using CapsuleF = Capsule<float>;
+
+  template<typename T>
+  struct GF_CORE_API Triangle {
+    T p0;
+    T p1;
+    T p2;
+  };
+
+  using TriangleZ = Triangle<std::size_t>;
 
   GF_CORE_API std::vector<Polyline> compute_lines(std::span<const SegmentI> segments);
 
@@ -65,6 +74,11 @@ namespace gf {
   };
 
   GF_CORE_API std::vector<Vec2I> generate_circle(Vec2I center, int32_t radius);
+
+  GF_CORE_API CircF circumcircle(Vec2F p0, Vec2F p1, Vec2F p2);
+
+  GF_CORE_API std::vector<TriangleZ> triangulate(std::span<Vec2F> points);
+
 }
 
 #endif // GF_GEOMETRY_H
