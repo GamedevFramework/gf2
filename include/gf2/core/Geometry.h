@@ -77,7 +77,7 @@ namespace gf {
 
   GF_CORE_API CircF circumcircle(Vec2F p0, Vec2F p1, Vec2F p2);
 
-  GF_CORE_API std::vector<TriangleZ> triangulate(std::span<Vec2F> points);
+  GF_CORE_API std::vector<TriangleZ> triangulate(std::span<const Vec2F> points);
 
 }
 

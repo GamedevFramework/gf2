@@ -4,10 +4,9 @@
 #include <gf2/core/Geometry.h>
 
 #include <algorithm>
+#include <ranges>
 #include <set>
 #include <tuple>
-#include "gf2/core/Circ.h"
-#include "gf2/core/Vec2.h"
 
 namespace gf {
 
@@ -219,7 +218,7 @@ namespace gf {
     const float l2 = gf::square_length(p2);
 
     CircF circ;
-    circ.center = { (l0 * d12.y + l1 * d20.y + l2 * d01.y) / d, (- l0 * d12.x - l1 * d20.x - l2 * d01.x) / d };
+    circ.center = { ((l0 * d12.y) + (l1 * d20.y) + (l2 * d01.y)) / d, -((l0 * d12.x) + (l1 * d20.x) + (l2 * d01.x)) / d };
     circ.radius = gf::euclidean_distance(circ.center, p0);
     return circ;
   }
@@ -230,19 +229,107 @@ namespace gf {
       CircF circumcircle;
     };
 
-    struct ExtendedEdge : Segment<std::size_t> {
-      bool marked;
+    struct Edge {
+      std::size_t p0;
+      std::size_t p1;
+
+      auto operator<=>(const Edge&) const = default;
     };
-
-
 
   }
 
-  std::vector<TriangleZ> triangulate(std::span<Vec2F> points)
+  // https://en.wikipedia.org/wiki/Bowyer%E2%80%93Watson_algorithm
+  std::vector<TriangleZ> triangulate(std::span<const Vec2F> points)
   {
+    const std::size_t count = points.size();
+
+    if (count < 3) {
+      return {};
+    }
 
 
+    Vec2F min = points.front();
+    Vec2F max = points.front();
 
+    for (const Vec2F point : points) {
+      min = gf::min(min, point);
+      max = gf::max(max, point);
+    }
+
+    constexpr float Padding = 10.0f;
+
+    std::array<Vec2F, 3> super_triangle = {};
+    super_triangle[0] = min - Padding;
+    super_triangle[1] = { min.x + (2.0f * (max.x - min.x)) + (3.0f * Padding), min.y - Padding };
+    super_triangle[2] = { min.x - Padding, min.y + (2.0f * (max.y - min.y)) + (3.0f * Padding) };
+
+    auto nth_point = [&](std::size_t index)
+    {
+      if (index < count) {
+        return points[index];
+      }
+
+      index -= count;
+      assert(index < 3);
+      return super_triangle[index];
+    };
+
+    ExtendedTriangle super_extended_triangle = {};
+    super_extended_triangle.p0 = count + 0;
+    super_extended_triangle.p1 = count + 1;
+    super_extended_triangle.p2 = count + 2;
+    super_extended_triangle.marked = false;
+    super_extended_triangle.circumcircle = circumcircle(super_triangle[0], super_triangle[1], super_triangle[2]);
+
+    std::vector<ExtendedTriangle> triangles;
+    triangles.emplace_back(super_extended_triangle);
+
+    for (auto [ index, point ] : std::views::enumerate(points)) {
+      std::vector<Edge> polygon;
+
+      auto add_to_polygon = [&polygon](std::size_t p0, std::size_t p1)
+      {
+        auto [ min, max ] = std::minmax(p0, p1);
+        polygon.emplace_back(min, max);
+      };
+
+      for (ExtendedTriangle& triangle : triangles) {
+        if (gf::square_distance(point, triangle.circumcircle.center) <= gf::square(triangle.circumcircle.radius)) {
+          triangle.marked = true;
+          add_to_polygon(triangle.p0, triangle.p1);
+          add_to_polygon(triangle.p1, triangle.p2);
+          add_to_polygon(triangle.p2, triangle.p0);
+        }
+      }
+
+      std::erase_if(triangles, [](const ExtendedTriangle& triangle) { return triangle.marked; });
+
+      std::ranges::sort(polygon);
+      auto erased = std::ranges::unique(polygon);
+      polygon.erase(erased.begin(), erased.end());
+
+      for (const Edge& edge : polygon) {
+        ExtendedTriangle triangle = {};
+        triangle.p0 = edge.p0;
+        triangle.p1 = edge.p1;
+        triangle.p2 = index;
+        triangle.marked = false;
+        triangle.circumcircle = circumcircle(nth_point(triangle.p0), nth_point(triangle.p1), nth_point(triangle.p2));
+        triangles.emplace_back(triangle);
+      }
+    }
+
+    std::vector<TriangleZ> result;
+
+    for (const ExtendedTriangle& triangle : triangles) {
+      if (triangle.p0 >= count || triangle.p1 >= count || triangle.p2 >= count) {
+        continue;
+      }
+
+      result.emplace_back(triangle);
+    }
+
+    return result;
   }
 
 }
