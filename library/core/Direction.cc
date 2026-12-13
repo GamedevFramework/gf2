@@ -16,14 +16,14 @@ namespace gf {
     switch (direction) {
       case Direction::Center:
         return { +0.0f, +0.0f };
-      case Direction::Up:
-        return { +0.0f, -1.0f };
       case Direction::Right:
         return { +1.0f, +0.0f };
       case Direction::Down:
         return { +0.0f, +1.0f };
       case Direction::Left:
         return { -1.0f, +0.0f };
+      case Direction::Up:
+        return { +0.0f, -1.0f };
     }
 
     assert(false);
@@ -35,14 +35,14 @@ namespace gf {
     switch (direction) {
       case Direction::Center:
         return { +0, +0 };
-      case Direction::Up:
-        return { +0, -1 };
       case Direction::Right:
         return { +1, +0 };
       case Direction::Down:
         return { +0, +1 };
       case Direction::Left:
         return { -1, +0 };
+      case Direction::Up:
+        return { +0, -1 };
     }
 
     assert(false);
@@ -55,7 +55,7 @@ namespace gf {
       return std::numeric_limits<float>::quiet_NaN();
     }
 
-    return static_cast<float>(direction) * Pi / 2;
+    return static_cast<float>(direction) * Pi2;
   }
 
   Direction direction(float angle)
@@ -69,18 +69,10 @@ namespace gf {
 
     assert(0.0f <= normalized && normalized < 2 * Pi);
 
-    if (normalized < 1 * Pi4) {
-      return Direction::Right;
-    }
-    if (normalized < 3 * Pi4) {
-      return Direction::Down;
-    }
-    if (normalized < 5 * Pi4) {
-      return Direction::Left;
-    }
-    if (normalized < 7 * Pi4) {
-      return Direction::Up;
-    }
+    if (normalized < 1 * Pi4) { return Direction::Right; }
+    if (normalized < 3 * Pi4) { return Direction::Down; }
+    if (normalized < 5 * Pi4) { return Direction::Left; }
+    if (normalized < 7 * Pi4) { return Direction::Up; }
     return Direction::Right;
   }
 

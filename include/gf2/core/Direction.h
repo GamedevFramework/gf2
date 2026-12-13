@@ -12,10 +12,10 @@ namespace gf {
 
   enum class Direction : int8_t {
     Center = -1,
-    Up = 0,
-    Right = 1,
-    Down = 2,
-    Left = 3,
+    Right = 0,
+    Down = 1,
+    Left = 2,
+    Up = 3,
   };
 
   GF_CORE_API Vec2F unit(Direction direction);

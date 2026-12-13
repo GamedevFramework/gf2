@@ -12,14 +12,14 @@ namespace gf {
 
   enum class Orientation : int8_t {
     Center = -1,
-    North = 0,
-    NorthEast = 1,
-    East = 2,
-    SouthEast = 3,
-    South = 4,
-    SouthWest = 5,
-    West = 6,
-    NorthWest = 7,
+    East = 0,
+    SouthEast = 1,
+    South = 2,
+    SouthWest = 3,
+    West = 4,
+    NorthWest = 5,
+    North = 6,
+    NorthEast = 7,
   };
 
   GF_CORE_API Vec2F unit(Orientation orientation);
