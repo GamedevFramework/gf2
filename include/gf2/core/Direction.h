@@ -23,6 +23,8 @@ namespace gf {
   GF_CORE_API float angle(Direction direction);
   GF_CORE_API Direction direction(float angle);
   GF_CORE_API Direction opposite(Direction direction);
+  GF_CORE_API Direction next_cw(Direction direction);
+  GF_CORE_API Direction next_ccw(Direction direction);
 
 } // namespace gf
 

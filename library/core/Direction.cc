@@ -84,14 +84,34 @@ namespace gf {
     return Direction::Right;
   }
 
-  Direction opposite(Direction direction)
-  {
-    if (direction == Direction::Center) {
-      return Direction::Center;
+  namespace {
+
+    template<int8_t Value>
+    Direction next_direction(Direction orientation)
+    {
+      if (orientation == Direction::Center) {
+        return Direction::Center;
+      }
+
+      auto val = static_cast<int8_t>(orientation);
+      return static_cast<Direction>((val + Value) % 8);
     }
 
-    auto val = static_cast<int8_t>(direction);
-    return static_cast<Direction>((val + 2) % 4);
+  }
+
+  Direction opposite(Direction direction)
+  {
+    return next_direction<2>(direction);
+  }
+
+  Direction next_cw(Direction direction)
+  {
+    return next_direction<1>(direction);
+  }
+
+  Direction next_ccw(Direction direction)
+  {
+    return next_direction<3>(direction);
   }
 
 } // namespace gf

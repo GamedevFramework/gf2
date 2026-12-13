@@ -133,14 +133,34 @@ namespace gf {
     return Orientation::East;
   }
 
-  Orientation opposite(Orientation orientation)
-  {
-    if (orientation == Orientation::Center) {
-      return Orientation::Center;
+  namespace {
+
+    template<int8_t Value>
+    Orientation next_orientation(Orientation orientation)
+    {
+      if (orientation == Orientation::Center) {
+        return Orientation::Center;
+      }
+
+      auto val = static_cast<int8_t>(orientation);
+      return static_cast<Orientation>((val + Value) % 8);
     }
 
-    auto val = static_cast<int8_t>(orientation);
-    return static_cast<Orientation>((val + 4) % 8);
+  }
+
+  Orientation opposite(Orientation orientation)
+  {
+    return next_orientation<4>(orientation);
+  }
+
+  Orientation next_cw(Orientation orientation)
+  {
+    return next_orientation<1>(orientation);
+  }
+
+  Orientation next_ccw(Orientation orientation)
+  {
+    return next_orientation<7>(orientation);
   }
 
 } // namespace gf

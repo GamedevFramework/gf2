@@ -27,6 +27,9 @@ namespace gf {
   GF_CORE_API float angle(Orientation orientation);
   GF_CORE_API Orientation orientation(float angle);
   GF_CORE_API Orientation opposite(Orientation orientation);
+  GF_CORE_API Orientation next_cw(Orientation orientation);
+  GF_CORE_API Orientation next_ccw(Orientation orientation);
+
 
 } // namespace gf
 
