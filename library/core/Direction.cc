@@ -94,7 +94,7 @@ namespace gf {
       }
 
       auto val = static_cast<int8_t>(orientation);
-      return static_cast<Direction>((val + Value) % 8);
+      return static_cast<Direction>((val + Value) % 4);
     }
 
   }
