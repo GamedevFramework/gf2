@@ -16,18 +16,23 @@ namespace gf {
 
   template<typename T>
   struct GF_CORE_API Segment {
-    Vec2<T> p0;
-    Vec2<T> p1;
+    T p0;
+    T p1;
+
+    constexpr auto operator<=>(const Segment&) const = default;
   };
 
-  using SegmentI = Segment<int32_t>;
-  using SegmentF = Segment<float>;
+  using SegmentI = Segment<Vec2<int32_t>>;
+  using SegmentF = Segment<Vec2<float>>;
+  using SegmentZ = Segment<std::size_t>;
 
   template<typename T>
   struct GF_CORE_API Capsule {
     Vec2<T> center0;
     Vec2<T> center1;
     T radius;
+
+    constexpr auto operator<=>(const Capsule&) const = default;
   };
 
   using CapsuleI = Capsule<int32_t>;
@@ -38,8 +43,12 @@ namespace gf {
     T p0;
     T p1;
     T p2;
+
+    constexpr auto operator<=>(const Triangle&) const = default;
   };
 
+  using TriangleI = Triangle<Vec2<int32_t>>;
+  using TriangleF = Triangle<Vec2<float>>;
   using TriangleZ = Triangle<std::size_t>;
 
   GF_CORE_API std::vector<Polyline> compute_lines(std::span<const SegmentI> segments);

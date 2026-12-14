@@ -178,24 +178,14 @@ namespace gf {
       const Vec2<T> nearest = { clamp(other.x, offset.x, offset.x + extent.w), clamp(other.y, offset.y, offset.y + extent.h) };
       return distance(other, nearest);
     }
+
+    constexpr auto operator<=>(const Rect&) const = default;
   };
 
   using RectF = Rect<float>;
   using RectD = Rect<double>;
   using RectI = Rect<int32_t>;
   using RectU = Rect<uint32_t>;
-
-  template<typename T>
-  constexpr bool operator==(Rect<T> lhs, Rect<T> rhs)
-  {
-    return lhs.offset == rhs.offset && lhs.extent == rhs.extent;
-  }
-
-  template<typename T>
-  constexpr bool operator!=(Rect<T> lhs, Rect<T> rhs)
-  {
-    return lhs.offset != rhs.offset || lhs.extent != rhs.extent;
-  }
 
 // MSVC does not like extern template
 #ifndef _MSC_VER

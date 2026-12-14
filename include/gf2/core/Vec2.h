@@ -7,6 +7,7 @@
 #include <cstdint>
 
 #include <type_traits>
+#include <utility>
 
 #include "CoreApi.h"
 #include "Math.h"
@@ -91,9 +92,9 @@ namespace gf {
   }
 
   template<typename T>
-  constexpr bool operator!=(Vec2<T> lhs, Vec2<T> rhs)
+  constexpr auto operator<=>(Vec2<T> lhs, Vec2<T> rhs)
   {
-    return lhs.x != rhs.x || lhs.y != rhs.y;
+    return std::make_pair(lhs.x, lhs.y) <=> std::make_pair(rhs.x, rhs.y);
   }
 
   template<typename T>

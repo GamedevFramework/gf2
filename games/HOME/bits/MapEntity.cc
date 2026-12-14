@@ -20,11 +20,6 @@ namespace home {
 
   namespace {
 
-    bool vec_compare(gf::Vec2I lhs, gf::Vec2I rhs)
-    {
-      return std::tie(lhs.x, lhs.y) < std::tie(rhs.x, rhs.y);
-    }
-
     std::vector<gf::Polyline> find_contour(const gf::MapTileLayer& tile_layer, const gf::StaggeredGrid& grid)
     {
       gf::Log::info("Tile Layer '{}'", tile_layer.layer.name);
@@ -37,7 +32,7 @@ namespace home {
         }
 
         std::vector<gf::Vec2I> contour = grid.compute_contour(position);
-        std::ranges::sort(contour, vec_compare);
+        std::ranges::sort(contour);
 
         const std::vector<gf::Vec2I> neighbors = grid.compute_neighbors(position, gf::CellNeighborQuery::Valid);
 
@@ -47,10 +42,10 @@ namespace home {
           }
 
           std::vector<gf::Vec2I> neighbor_contour = grid.compute_contour(neighbor);
-          std::ranges::sort(neighbor_contour, vec_compare);
+          std::ranges::sort(neighbor_contour);
 
           std::vector<gf::Vec2I> intersection;
-          std::ranges::set_intersection(contour, neighbor_contour, std::back_inserter(intersection), vec_compare);
+          std::ranges::set_intersection(contour, neighbor_contour, std::back_inserter(intersection));
 
           if (intersection.size() == 2) {
             segments.push_back({ intersection[0], intersection[1] });

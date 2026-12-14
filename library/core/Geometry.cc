@@ -34,11 +34,7 @@ namespace gf {
   {
     std::vector<Polyline> lines;
 
-    auto segment_comparator = [](const SegmentI& lhs, const SegmentI& rhs) {
-      return std::tie(lhs.p0.x, lhs.p0.y, lhs.p1.x, lhs.p1.y) < std::tie(rhs.p0.x, rhs.p0.y, rhs.p1.x, rhs.p1.y);
-    };
-
-    std::multiset<SegmentI, decltype(segment_comparator)> remaining(segments.begin(), segments.end(), segment_comparator);
+    std::multiset<SegmentI> remaining(segments.begin(), segments.end());
 
     for (auto iterator = remaining.begin(); iterator != remaining.end(); /*  not done here */) {
       // start a new polyline

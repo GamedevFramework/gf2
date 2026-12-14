@@ -42,24 +42,14 @@ namespace gf {
     {
       return square_distance(center, other.center) <= square(radius + other.radius);
     }
+
+    constexpr auto operator<=>(const Circ&) const = default;
   };
 
   using CircF = Circ<float>;
   using CircD = Circ<double>;
   using CircI = Circ<int32_t>;
   using CircU = Circ<uint32_t>;
-
-  template<typename T>
-  constexpr bool operator==(Circ<T> lhs, Circ<T> rhs)
-  {
-    return lhs.center == rhs.center && lhs.radius == rhs.radius;
-  }
-
-  template<typename T>
-  constexpr bool operator!=(Circ<T> lhs, Circ<T> rhs)
-  {
-    return lhs.center != rhs.center || lhs.radius != rhs.radius;
-  }
 
 // MSVC does not like extern template
 #ifndef _MSC_VER

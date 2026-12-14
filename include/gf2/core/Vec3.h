@@ -6,6 +6,7 @@
 #include <cassert>
 #include <cstdint>
 
+#include <tuple>
 #include <type_traits>
 
 #include "CoreApi.h"
@@ -86,9 +87,9 @@ namespace gf {
   }
 
   template<typename T>
-  constexpr bool operator!=(Vec3<T> lhs, Vec3<T> rhs)
+  constexpr auto operator<=>(Vec3<T> lhs, Vec3<T> rhs)
   {
-    return lhs.x != rhs.x || lhs.y != rhs.y || lhs.z != rhs.z;
+    return std::tie(lhs.x, lhs.y, lhs.z) <=> std::tie(rhs.x, rhs.y, rhs.z);
   }
 
   template<typename T>

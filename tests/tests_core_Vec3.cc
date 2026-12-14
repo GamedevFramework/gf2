@@ -54,6 +54,25 @@ TEST(Vec3Test, Equality) {
   static_assert(cvec0 != cvec2, "Check Vec3");
 }
 
+TEST(Vec3Test, Inequality) {
+  gf::Vec3I vec0(3, 4, 5);
+  gf::Vec3I vec1(3, 4, 5);
+  gf::Vec3I vec2(4, 5, 6);
+
+  EXPECT_LE(vec0, vec1);
+  EXPECT_LT(vec0, vec2);
+  EXPECT_GE(vec1, vec0);
+  EXPECT_GT(vec2, vec0);
+
+  constexpr gf::Vec3I cvec0(3, 4, 5);
+  constexpr gf::Vec3I cvec1(3, 4, 5);
+  constexpr gf::Vec3I cvec2(4, 5, 6);
+  static_assert(cvec0 <= cvec1, "Check Vec3");
+  static_assert(cvec0 < cvec2, "Check Vec3");
+  static_assert(cvec1 >= cvec0, "Check Vec3");
+  static_assert(cvec2 > cvec0, "Check Vec3");
+}
+
 TEST(Vec3Test, Opposite) {
   gf::Vec3I vec0(3, 4, 5);
 
